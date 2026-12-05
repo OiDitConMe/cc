@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10131c">
+<title>GOMOKU — THE FIVE</title>
+<style>
+:root{--bg:#10131c;--panel:rgba(24,29,42,.91);--line:rgba(255,255,255,.11);--muted:#9da8bd;--text:#f4f6fc;--accent:#a78bfa;--board:#f5f5f2;--grid:#20242d;--x:#e34252;--o:#2677dc;--cell:34px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 15% 0%,#34304e 0,transparent 42%),radial-gradient(ellipse at 90% 100%,#172d3a 0,transparent 42%),#10131c}
+#wallpaper{position:fixed;inset:0;background-size:cover;background-position:center;opacity:.22;pointer-events:none;z-index:0}
+#water{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.6}
+.app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;max-width:1500px;margin:auto;padding: max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px}
+.brand{display:flex;align-items:center;gap:11px}.brandmark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#b9a3ff,#6547c5);display:grid;place-items:center;font-weight:1000;color:#151122;box-shadow:0 5px 22px #8e6bff55;font-size:19px}
+.brand h1{font-size:15px;letter-spacing:2px;margin:0;font-weight:950}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:3px}
+.header-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+button,select,input{font:inherit}button{cursor:pointer;color:var(--text);border:1px solid var(--line);background:rgba(255,255,255,.055);border-radius:11px;padding:9px 12px;font-size:12px;font-weight:750;transition:.16s}button:hover{border-color:#9d85ed;background:rgba(167,139,250,.14)}button:active{transform:scale(.97)}button.primary{background:linear-gradient(135deg,#9b7bf1,#694bc4);border:0;color:white;box-shadow:0 5px 18px #7858d344}button.active{border-color:#a78bfa;background:#a78bfa22;color:#d9ccff}
+main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;flex:1;min-height:0}
+.play-area{display:flex;flex-direction:column;gap:9px;min-height:0}
+.statusbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.players{display:flex;gap:8px;flex:1}
+.player{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:9px 12px;display:flex;align-items:center;gap:9px;transition:.2s}
+.player.current{border-color:#a78bfa;box-shadow:inset 0 0 0 1px #a78bfa44,0 0 20px #8d6bff18}
+.piece-mini{width:29px;height:29px;display:grid;place-items:center;font-weight:1000;font-size:20px}
+.player strong{display:block;font-size:11px}.player small{color:var(--muted);font-size:10px}.score{margin-left:auto;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+#turnMessage{font-size:12px;color:#d6dbea;font-weight:700;padding:0 3px;min-width:110px;text-align:right}
+.board-shell{flex:1;min-height:230px;position:relative;border-radius:17px;border:1px solid #ffffff20;background:rgba(10,13,21,.55);padding:9px;overflow:hidden;box-shadow:0 18px 55px #0005}
+.board-viewport{position:relative;width:100%;height:100%;overflow:hidden;border-radius:11px;touch-action:none;background:#161b25}
+#board{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;user-select:none}
+#board canvas{display:block}
+.board-hint{position:absolute;bottom:9px;left:12px;background:#0d111bd9;color:#d5d9e5;border:1px solid #ffffff20;padding:6px 9px;border-radius:8px;font-size:10px;pointer-events:none}
+.zoom-controls{position:absolute;right:10px;bottom:10px;display:flex;gap:5px}
+.zoom-controls button{width:34px;height:34px;padding:0;font-size:17px;background:#111827e8}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap}.toolbar button{flex:1;min-width:76px}
+.sidebar{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:auto;padding-right:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;backdrop-filter:blur(15px)}
+.card h2{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;margin:0 0 11px;color:#d6caff}
+.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}.field label{font-size:10px;color:var(--muted);font-weight:750}
+select,input[type=text],input[type=url]{width:100%;background:#111724;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;font-size:12px;outline:none}
+input[type=file]{width:100%;font-size:11px;color:var(--muted)}
+.theme-list{display:grid;gap:7px}.theme-choice{display:flex;align-items:center;gap:9px;text-align:left;padding:9px;width:100%;border-radius:10px}.swatches{display:flex;gap:3px}.swatches i{width:13px;height:13px;border-radius:50%;display:block;border:1px solid #ffffff55}.theme-choice span:last-child{font-size:11px}
+.music-controls{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:8px 0}.music-controls button{padding:8px 10px}.track{font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track-sub{font-size:10px;color:var(--muted);margin-top:3px}.progress{width:100%;accent-color:#a78bfa}.volume{width:100%;accent-color:#a78bfa}
+.music-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:9px}
+.small-note{font-size:10px;line-height:1.5;color:var(--muted)}
+.row{display:flex;gap:7px;align-items:center}.row>*{flex:1}
+.hidden{display:none!important}
+#toast{position:fixed;z-index:10;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:#25283a;border:1px solid #ffffff24;padding:10px 15px;border-radius:12px;font-size:12px;transition:.25s;pointer-events:none;max-width:90%;text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+#soundcloudFrame{width:100%;height:115px;border:0;border-radius:9px;background:#111724}
+footer{font-size:9px;color:#8993a7;text-align:center;padding:0 4px}
+@media(max-width:850px){main{grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) auto}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.sidebar .wide{grid-column:1/-1}.board-shell{min-height:320px}.app{padding-left:9px;padding-right:9px}.header-actions button{padding:8px}.card{padding:11px}}
+@media(max-width:520px){.brand h1{font-size:13px}.brandmark{width:34px;height:34px}.header-actions button{font-size:10px;padding:7px}.sidebar{grid-template-columns:1fr 1fr}.board-shell{min-height:290px}.player{padding:8px}.player small{font-size:9px}.score{font-size:17px}.statusbar{gap:6px}}
+</style>
+</head>
+<body>
+<div id="wallpaper"></div><canvas id="water"></canvas>
+<div class="app">
+<header>
+ <div class="brand"><div class="brandmark">五</div><div><h1>GOMOKU <span style="color:#b7a1ff">— THE FIVE</span></h1><small>STRATEGY • FOCUS • FIVE IN A ROW</small></div></div>
+ <div class="header-actions"><button id="newGame" class="primary">＋ Ván mới</button><button id="soundToggle">♫ Âm thanh: bật</button></div>
+</header>
+<main>
+<section class="play-area">
+ <div class="statusbar">
+  <div class="players">
+   <div class="player current" id="playerX"><div class="piece-mini" id="miniX">X</div><div><strong id="nameX">NGƯỜI CHƠI X</strong><small id="subX">Đang lượt</small></div><div class="score" id="scoreX">0</div></div>
+   <div class="player" id="playerO"><div class="piece-mini" id="miniO">O</div><div><strong id="nameO">NGƯỜI CHƠI O</strong><small id="subO">Chờ lượt</small></div><div class="score" id="scoreO">0</div></div>
+  </div>
+  <div id="turnMessage">Lượt X</div>
+ </div>
+ <div class="board-shell">
+  <div class="board-viewport" id="viewport"><div id="board"><canvas id="boardCanvas"></canvas></div></div>
+  <div class="board-hint">75 × 75 giao điểm · Kéo để di chuyển · Chụm để zoom</div>
+  <div class="zoom-controls"><button id="zoomOut">−</button><button id="centerBoard">⌖</button><button id="zoomIn">＋</button></div>
+ </div>
+ <div class="toolbar"><button id="undo">↶ Hoàn tác</button><button id="restart">⟳ Chơi lại</button><button id="flip">⇄ Đổi X/O</button><button id="hint">✦ Gợi ý</button></div>
+</section>
+<aside class="sidebar">
+ <div class="card">
+  <h2>Chế độ chơi</h2>
+  <div class="field"><label>Đối thủ</label><select id="mode"><option value="ai">Đấu với AI</option><option value="pvp">Hai người chơi</option></select></div>
+  <div class="field" id="difficultyWrap"><label>Độ khó AI</label><select id="difficulty"><option value="easy">Dễ</option><option value="normal" selected>Thường</option><option value="hard">Khó</option><option value="nightmare">Ác Mộng</option></select></div>
+  <div class="field"><label>Người chơi đi trước</label><select id="first"><option value="X">X đi trước</option><option value="O">O đi trước</option></select></div>
+  <div class="small-note">Luật Caro truyền thống: ai có 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng.</div>
+ </div>
+ <div class="card">
+  <h2>Phong cách quân cờ</h2>
+  <div class="theme-list">
+   <button class="theme-choice active" data-theme="classic"><span class="swatches"><i style="background:#e34252"></i><i style="background:#2677dc"></i><i style="background:#f5f5f2"></i></span><span>X đỏ · O xanh / bàn trắng</span></button>
+   <button class="theme-choice" data-theme="neon"><span class="swatches"><i style="background:#ff405b;box-shadow:0 0 8px #ff405b"></i><i style="background:#28aaff;box-shadow:0 0 8px #28aaff"></i><i style="background:#111722"></i></span><span>X đỏ neon · O xanh neon</span></button>
+   <button class="theme-choice" data-theme="royal"><span class="swatches"><i style="background:#f5c842"></i><i style="background:#a879ff"></i><i style="background:#111722"></i></span><span>X vàng · O tím</span></button>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Hình nền</h2>
+  <div class="field"><label>Chọn ảnh từ iPad (Ảnh / Tệp)</label><input type="file" id="wallpaperFile" accept="image/*"></div>
+  <div class="row"><button id="clearWallpaper">Bỏ hình nền</button><button id="waterToggle" class="active">◌ Gợn nước: bật</button></div>
+  <div class="small-note">Ảnh nền chỉ dùng trong ứng dụng. Hãy chọn ảnh từ thư viện hoặc ứng dụng Tệp.</div>
+ </div>
+ <div class="card wide">
+  <h2>Music Player</h2>
+  <div class="track" id="trackName">Chưa chọn file nhạc</div><div class="track-sub" id="trackSource">Nhạc cục bộ trên iPad hoặc SoundCloud</div>
+  <div class="music-controls"><button id="prevTrack" title="Bài trước">⏮</button><button id="back10" title="Lùi 10 giây">↶10</button><button id="playTrack" class="primary" title="Phát / tạm dừng">▶</button><button id="forward10" title="Tiến 10 giây">10↷</button><button id="nextTrack" title="Bài tiếp">⏭</button></div>
+  <input id="seek" class="progress" type="range" min="0" max="100" value="0">
+  <div class="music-meta"><span id="currentTime">0:00</span><span id="duration">0:00</span></div>
+  <div class="row" style="margin-top:8px"><button id="loopTrack">↻ Lặp: tắt</button><button id="pickAudio">＋ Chọn file nhạc</button></div>
+  <input type="file" id="audioFiles" accept="audio/*" multiple class="hidden">
+  <div class="field"><label>Hoặc dán link bài / playlist SoundCloud</label><input type="url" id="scUrl" placeholder="https://soundcloud.com/..."></div>
+  <button id="loadSC" style="width:100%">Mở SoundCloud</button>
+  <div id="scHolder" class="hidden" style="margin-top:9px"><iframe id="soundcloudFrame" allow="autoplay" title="SoundCloud player"></iframe></div>
+  <div class="field"><label>Âm lượng trình phát</label><input id="volume" class="volume" type="range" min="0" max="1" step=".01" value=".7"></div>
+  <div class="small-note">File nhạc: phát, tạm dừng, tua, chuyển bài, lặp và chỉnh âm lượng trong game. SoundCloud dùng trình phát nhúng chính thức; các nút tua/chuyển bài tùy nội dung và quyền điều khiển của SoundCloud. Nhạc SoundCloud cần Internet.</div>
+ </div>
+</aside>
+</main>
+<footer>GOMOKU — THE FIVE · Chơi offline · Tiến trình ván hiện tại được giữ trong phiên mở ứng dụng</footer>
+</div>
+<div id="toast"></div>
+<audio id="audio" preload="metadata"></audio>
+<script>
+(()=>{
+'use strict';
+const N=75, R=5, cvs=document.getElementById('boardCanvas'),ctx=cvs.getContext('2d'),board=document.getElementById('board'),viewport=document.getElementById('viewport');
+const audio=document.getElementById('audio');
+let grid=Array.from({length:N},()=>Array(N).fill('')),turn='X',moves=[],scores={X:0,O:0},winner=null,mode='ai',aiBusy=false,playerSide='X',theme='classic',cell=34,scale=1,offsetX=0,offsetY=0,drag=null,pointers=new Map(),lastTap=0,loop=false,playlist=[],trackIndex=0,waterOn=true,wallpaperURL=null;
+const themes={classic:{bg:'#f5f5f2',line:'#20242d',X:'#e34252',O:'#2677dc',glow:false},neon:{bg:'#111722',line:'#aeb8c9',X:'#ff405b',O:'#28aaff',glow:true},royal:{bg:'#111722',line:'#aeb8c9',X:'#f5c842',O:'#a879ff',glow:true}};
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2200)}
+function setupCanvas(){const dpr=Math.min(devicePixelRatio||1,2);cvs.width=N*cell*dpr;cvs.height=N*cell*dpr;cvs.style.width=(N*cell)+'px';cvs.style.height=(N*cell)+'px';ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+function draw(){
+ const t=themes[theme],w=N*cell,h=N*cell;ctx.clearRect(0,0,w,h);ctx.fillStyle=t.bg;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle=t.line;ctx.lineWidth=theme==='classic'?1.15:1.0;ctx.globalAlpha=theme==='classic'?.88:.82;
+ for(let i=0;i<N;i++){let p=cell/2+i*cell;ctx.beginPath();ctx.moveTo(cell/2,p);ctx.lineTo(w-cell/2,p);ctx.stroke();ctx.beginPath();ctx.moveTo(p,cell/2);ctx.lineTo(p,h-cell/2);ctx.stroke()}
+ ctx.globalAlpha=1;
+ // Subtle coordinate markers at the traditional center region.
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=grid[y][x];if(!v)continue;drawPiece(x,y,v)}
+ if(moves.length){let m=moves[moves.length-1];ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.globalAlpha=.9;ctx.strokeRect(m.x*cell+cell/2-5,m.y*cell+cell/2-5,10,10);ctx.globalAlpha=1}
+}
+function drawPiece(x,y,v){
+ const t=themes[theme],c=v==='X'?t.X:t.O,cx=cell/2+x*cell,cy=cell/2+y*cell,r=cell*.34;
+ ctx.save();ctx.translate(cx,cy);
+ if(t.glow){ctx.shadowColor=c;ctx.shadowBlur=13}
+ // 3D beveled glossy round stone, with a crisp raised X/O engraving.
+ let g=ctx.createRadialGradient(-r*.38,-r*.48,r*.08,0,0,r*1.35);g.addColorStop(0,'#ffffff');g.addColorStop(.16,c);g.addColorStop(.68,c);g.addColorStop(1,'#10131c');
+ ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,2,r*1.02,r*.9,0,0,Math.PI*2);ctx.fill();
+ ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(-.5,-1,r*.94,r*.83,-.12,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.24)';ctx.beginPath();ctx.ellipse(-r*.32,-r*.38,r*.23,r*.10,-.55,0,Math.PI*2);ctx.fill();
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=v==='X'?'#fff0f1':'#edf6ff';ctx.lineWidth=cell*.105;ctx.shadowColor='#0009';ctx.shadowBlur=2;
+ if(v==='X'){ctx.beginPath();ctx.moveTo(-r*.43,-r*.43);ctx.lineTo(r*.43,r*.43);ctx.moveTo(r*.43,-r*.43);ctx.lineTo(-r*.43,r*.43);ctx.stroke()}
+ else{ctx.beginPath();ctx.ellipse(0,0,r*.43,r*.48,0,0,Math.PI*2);ctx.stroke()}
+ ctx.restore();
+}
+function applyTransform(){board.style.transform=`translate(${offsetX}px,${offsetY}px) scale(${scale})`}
+function fitBoard(){let vw=viewport.clientWidth,vh=viewport.clientHeight;scale=Math.min(vw/(12*cell),vh/(12*cell));scale=Math.max(.45,Math.min(2.5,scale));offsetX=(vw-N*cell*scale)/2;offsetY=(vh-N*cell*scale)/2; // Start around center of full board
+ offsetX=vw/2-(N*cell/2)*scale;offsetY=vh/2-(N*cell/2)*scale;applyTransform()}
+function zoomAt(factor,x=viewport.clientWidth/2,y=viewport.clientHeight/2){let ns=Math.max(.22,Math.min(2.8,scale*factor));let bx=(x-offsetX)/scale,by=(y-offsetY)/scale;scale=ns;offsetX=x-bx*scale;offsetY=y-by*scale;applyTransform()}
+function screenToCell(clientX,clientY){let r=viewport.getBoundingClientRect(),x=(clientX-r.left-offsetX)/scale,y=(clientY-r.top-offsetY)/scale;let ix=Math.round((x-cell/2)/cell),iy=Math.round((y-cell/2)/cell);if(ix<0||iy<0||ix>=N||iy>=N)return null;let px=cell/2+ix*cell,py=cell/2+iy*cell;if(Math.hypot(x-px,y-py)>cell*.48)return null;return{x:ix,y:iy}}
+function updateUI(){document.getElementById('playerX').classList.toggle('current',turn==='X'&&!winner);document.getElementById('playerO').classList.toggle('current',turn==='O'&&!winner);document.getElementById('subX').textContent=winner?(winner==='X'?'Chiến thắng':'Đã kết thúc'):(turn==='X'?'Đang lượt':'Chờ lượt');document.getElementById('subO').textContent=winner?(winner==='O'?'Chiến thắng':'Đã kết thúc'):(turn==='O'?'Đang lượt':'Chờ lượt');document.getElementById('scoreX').textContent=scores.X;document.getElementById('scoreO').textContent=scores.O;document.getElementById('turnMessage').textContent=winner?`🎉 ${winner} chiến thắng!`:aiBusy?'AI đang suy nghĩ…':`Lượt ${turn}`;document.getElementById('nameX').textContent=mode==='ai'?(playerSide==='X'?'BẠN · X':'AI · X'):'NGƯỜI CHƠI X';document.getElementById('nameO').textContent=mode==='ai'?(playerSide==='O'?'BẠN · O':'AI · O'):'NGƯỜI CHƠI O';document.getElementById('miniX').style.color=themes[theme].X;document.getElementById('miniO').style.color=themes[theme].O}
+function countLine(x,y,dx,dy,p){let n=1;for(let s=1;s<5;s++){let a=x+dx*s,b=y+dy*s;if(a<0||b<0||a>=N||b>=N||grid[b][a]!==p)break;n++}for(let s=1;s<5;s++){let a=x-dx*s,b=y-dy*s;if(a<0||b<0||a>=N||b>=N||grid[b][a]!==p)break;n++}return n}
+function isWin(x,y,p){return [[1,0],[0,1],[1,1],[1,-1]].some(([dx,dy])=>countLine(x,y,dx,dy,p)>=5)}
+function play(x,y,p=turn){if(winner||grid[y][x]||aiBusy)return false;grid[y][x]=p;moves.push({x,y,p});draw();if(isWin(x,y,p)){winner=p;scores[p]++;updateUI();toast(`${p} chiến thắng!`);return true}if(moves.length===N*N){winner='HÒA';updateUI();toast('Bàn cờ hòa!');return true}turn=p==='X'?'O':'X';updateUI();return true}
+function newRound(resetScore=false){grid=Array.from({length:N},()=>Array(N).fill(''));moves=[];winner=null;aiBusy=false;turn=document.getElementById('first').value;draw();updateUI();if(resetScore)scores={X:0,O:0};updateUI();if(mode==='ai'&&turn!==playerSide)setTimeout(aiMove,350)}
+function undo(){if(aiBusy||!moves.length)return;let count=mode==='ai'?Math.min(2,moves.length):1;while(count--&&moves.length){let m=moves.pop();grid[m.y][m.x]=''}winner=null;turn=moves.length? (moves[moves.length-1].p==='X'?'O':'X'):document.getElementById('first').value;draw();updateUI()}
+function candidates(){let set=new Map();if(!moves.length)return[{x:37,y:37}];for(let m of moves){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){let x=m.x+dx,y=m.y+dy;if(x>=0&&y>=0&&x<N&&y<N&&!grid[y][x])set.set(x+','+y,{x,y})}}return [...set.values()]}
+function evaluateAt(x,y,p){grid[y][x]=p;let score=0;for(let [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){let own=1,open=0;for(let s=1;s<5;s++){let a=x+dx*s,b=y+dy*s;if(a<0||b<0||a>=N||b>=N)break;if(grid[b][a]===p)own++;else{if(!grid[b][a])open++;break}}for(let s=1;s<5;s++){let a=x-dx*s,b=y-dy*s;if(a<0||b<0||a>=N||b>=N)break;if(grid[b][a]===p)own++;else{if(!grid[b][a])open++;break}}let vals={1:2,2:18,3:180,4:18000,5:10000000};score+=vals[Math.min(5,own)]*(open===2?1:open===1?.38:.04)}grid[y][x]='';return score}
+function aiChoose(){let cand=candidates(),opp=turn==='X'?'O':'X',diff=document.getElementById('difficulty').value;if(diff==='easy'&&Math.random()<.27){return cand[Math.floor(Math.random()*cand.length)]}
+ let ranked=cand.map(c=>{let attack=evaluateAt(c.x,c.y,turn),def=evaluateAt(c.x,c.y,opp);let center=-(Math.abs(c.x-37)+Math.abs(c.y-37))*.06;return{...c,score:attack*1.12+def*1.02+center+Math.random()*(diff==='easy'?80:diff==='normal'?5:0.1)}}).sort((a,b)=>b.score-a.score);
+ if(diff==='easy')return ranked[Math.floor(Math.random()*Math.min(8,ranked.length))];
+ if(diff==='normal')return ranked[0];
+ // Deeper tactical lookahead: immediate wins/blocks first, then evaluate strongest local threats.
+ let win=ranked.find(c=>evaluateAt(c.x,c.y,turn)>500000);if(win)return win;
+ let block=ranked.find(c=>evaluateAt(c.x,c.y,opp)>500000);if(block)return block;
+ if(diff==='hard')return ranked[0];
+ // Nightmare: test opponent's best reply and choose the move minimizing their best evaluation.
+ let top=ranked.slice(0,Math.min(12,ranked.length)),best=null,bestScore=-Infinity;
+ for(let c of top){grid[c.y][c.x]=turn;let replies=candidates();let worst=0;for(let q of replies){let s=evaluateAt(q.x,q.y,opp);if(s>worst)worst=s}grid[c.y][c.x]='';let score=c.score-worst*.82;if(score>bestScore){bestScore=score;best=c}}
+ return best||ranked[0]}
+function aiMove(){if(mode!=='ai'||winner||turn===playerSide||aiBusy)return;aiBusy=true;updateUI();setTimeout(()=>{if(winner){aiBusy=false;return}let c=aiChoose();aiBusy=false;if(c)play(c.x,c.y,turn)},250)}
+function hint(){if(winner)return;let p=turn,c=candidates().map(c=>({...c,s:evaluateAt(c.x,c.y,p)+evaluateAt(c.x,c.y,p==='X'?'O':'X')*.8})).sort((a,b)=>b.s-a.s)[0];if(!c)return;let old=grid[c.y][c.x];grid[c.y][c.x]=p;draw();setTimeout(()=>{grid[c.y][c.x]=old;draw()},650);toast(`Gợi ý: hàng ${c.y+1}, cột ${c.x+1}`)}
+viewport.addEventListener('pointerdown',e=>{viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY,moved:false};else if(pointers.size===2){let a=[...pointers.values()];drag={pinch:true,dist:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale,mid:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}}});
+viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&drag?.pinch){let a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};zoomAt(d/drag.dist,mid.x-viewport.getBoundingClientRect().left,mid.y-viewport.getBoundingClientRect().top);drag.dist=d;return}if(drag&&!drag.pinch){let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;offsetX=drag.ox+dx;offsetY=drag.oy+dy;applyTransform()}});
+function pointerEnd(e){let was=drag;pointers.delete(e.pointerId);if(pointers.size===0){if(was&&!was.pinch&&!was.moved){let c=screenToCell(e.clientX,e.clientY);if(c&&!(mode==='ai'&&turn!==playerSide))if(play(c.x,c.y))if(mode==='ai'&&!winner&&turn!==playerSide)aiMove()}drag=null}else if(pointers.size===1){let a=[...pointers.values()][0];drag={x:a.x,y:a.y,ox:offsetX,oy:offsetY,moved:true}}}
+viewport.addEventListener('pointerup',pointerEnd);viewport.addEventListener('pointercancel',pointerEnd);
+viewport.addEventListener('wheel',e=>{e.preventDefault();let r=viewport.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+document.getElementById('zoomIn').onclick=()=>zoomAt(1.2);document.getElementById('zoomOut').onclick=()=>zoomAt(.83);document.getElementById('centerBoard').onclick=fitBoard;
+document.getElementById('newGame').onclick=()=>newRound(true);document.getElementById('restart').onclick=()=>newRound(false);document.getElementById('undo').onclick=undo;document.getElementById('hint').onclick=hint;
+document.getElementById('flip').onclick=()=>{playerSide=playerSide==='X'?'O':'X';newRound(false);toast(`Bạn sẽ chơi quân ${playerSide}`)};
+document.getElementById('mode').onchange=e=>{mode=e.target.value;document.getElementById('difficultyWrap').classList.toggle('hidden',mode!=='ai');newRound(false)};
+document.getElementById('difficulty').onchange=()=>toast('Đã đổi độ khó AI');document.getElementById('first').onchange=()=>newRound(false);
+document.querySelectorAll('.theme-choice').forEach(b=>b.onclick=()=>{theme=b.dataset.theme;document.querySelectorAll('.theme-choice').forEach(x=>x.classList.toggle('active',x===b));draw()});
+function formatTime(s){if(!isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+function updateTrack(){document.getElementById('trackName').textContent=playlist[trackIndex]?.name||'Chưa chọn file nhạc';document.getElementById('trackSource').textContent=playlist.length?`File cục bộ · Bài ${trackIndex+1}/${playlist.length}`:'Nhạc cục bộ trên iPad hoặc SoundCloud'}
+document.getElementById('pickAudio').onclick=()=>document.getElementById('audioFiles').click();
+document.getElementById('audioFiles').onchange=e=>{playlist=Array.from(e.target.files).map(f=>({name:f.name,url:URL.createObjectURL(f)}));trackIndex=0;if(playlist.length){audio.src=playlist[0].url;audio.play().catch(()=>{});updateTrack();document.getElementById('scHolder').classList.add('hidden')}};
+function playIndex(i){if(!playlist.length)return;trackIndex=(i+playlist.length)%playlist.length;audio.src=playlist[trackIndex].url;audio.play().catch(()=>toast('Chạm nút phát để bắt đầu nhạc'));updateTrack()}
+document.getElementById('playTrack').onclick=()=>{if(!audio.src){if(playlist.length)playIndex(trackIndex);else toast('Hãy chọn file nhạc trước');return}if(audio.paused)audio.play().catch(()=>{});else audio.pause()};
+audio.onplay=()=>document.getElementById('playTrack').textContent='Ⅱ';audio.onpause=()=>document.getElementById('playTrack').textContent='▶';audio.ontimeupdate=()=>{if(!isFinite(audio.duration))return;document.getElementById('seek').value=audio.currentTime/audio.duration*100;document.getElementById('currentTime').textContent=formatTime(audio.currentTime);document.getElementById('duration').textContent=formatTime(audio.duration)};
+audio.onended=()=>{if(loop){audio.currentTime=0;audio.play()}else if(trackIndex<playlist.length-1)playIndex(trackIndex+1)};
+document.getElementById('prevTrack').onclick=()=>playIndex(trackIndex-1);document.getElementById('nextTrack').onclick=()=>playIndex(trackIndex+1);document.getElementById('back10').onclick=()=>audio.currentTime=Math.max(0,audio.currentTime-10);document.getElementById('forward10').onclick=()=>audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);
+document.getElementById('seek').oninput=e=>{if(isFinite(audio.duration))audio.currentTime=audio.duration*e.target.value/100};
+document.getElementById('volume').oninput=e=>audio.volume=Number(e.target.value);
+document.getElementById('loopTrack').onclick=e=>{loop=!loop;e.target.textContent=loop?'↻ Lặp: bật':'↻ Lặp: tắt';e.target.classList.toggle('active',loop)};
+document.getElementById('loadSC').onclick=()=>{let u=document.getElementById('scUrl').value.trim();if(!/^https?:\/\/(www\.)?soundcloud\.com\//i.test(u)){toast('Hãy dán đường dẫn SoundCloud hợp lệ');return}document.getElementById('soundcloudFrame').src='https://w.soundcloud.com/player/?url='+encodeURIComponent(u)+'&auto_play=false&hide_related=true&show_comments=false&show_user=true&visual=true';document.getElementById('scHolder').classList.remove('hidden');document.getElementById('trackName').textContent='SoundCloud';document.getElementById('trackSource').textContent='Phát bằng trình phát nhúng SoundCloud';toast('Đã tải trình phát SoundCloud')};
+document.getElementById('wallpaperFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(wallpaperURL)URL.revokeObjectURL(wallpaperURL);wallpaperURL=URL.createObjectURL(f);document.getElementById('wallpaper').style.backgroundImage=`url("${wallpaperURL}")`;document.getElementById('wallpaper').style.opacity='.38';toast('Đã áp dụng hình nền')};
+document.getElementById('clearWallpaper').onclick=()=>{document.getElementById('wallpaper').style.backgroundImage='';document.getElementById('wallpaper').style.opacity='.22'};
+document.getElementById('waterToggle').onclick=e=>{waterOn=!waterOn;e.target.classList.toggle('active',waterOn);e.target.textContent=waterOn?'◌ Gợn nước: bật':'◌ Gợn nước: tắt';document.getElementById('water').style.display=waterOn?'block':'none'};
+document.getElementById('soundToggle').onclick=e=>{audio.muted=!audio.muted;e.target.textContent=audio.muted?'♫ Âm thanh: tắt':'♫ Âm thanh: bật'};
+const wc=document.getElementById('water'),wctx=wc.getContext('2d');let drops=[],lastDrop=0;
+function resizeWater(){let d=Math.min(devicePixelRatio||1,2);wc.width=innerWidth*d;wc.height=innerHeight*d;wctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',resizeWater);resizeWater();
+function waterFrame(ts){if(waterOn&&ts-lastDrop>1250&&drops.length<12){drops.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1,age:0});lastDrop=ts}wctx.clearRect(0,0,innerWidth,innerHeight);for(let i=drops.length-1;i>=0;i--){let d=drops[i];d.age+=.016;d.r+=.48;let alpha=Math.max(0,.18-d.age*.009);for(let k=0;k<2;k++){wctx.beginPath();wctx.ellipse(d.x,d.y,d.r*(1+k*.48),d.r*(.48+k*.24),0,0,Math.PI*2);wctx.strokeStyle=`rgba(190,207,255,${alpha*(1-k*.35)})`;wctx.lineWidth=1;wctx.stroke()}if(d.age>3.5)drops.splice(i,1)}requestAnimationFrame(waterFrame)}requestAnimationFrame(waterFrame);
+setupCanvas();updateUI();setTimeout(fitBoard,50);addEventListener('resize',()=>setTimeout(fitBoard,80));
+})();
+</script>
+</body>
+</html>
