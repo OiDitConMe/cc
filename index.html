@@ -4,14 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#10131c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Gomoku — The Five, offline-friendly strategy board game.">
 <title>GOMOKU — THE FIVE</title>
 <style>
-:root{--bg:#10131c;--panel:rgba(24,29,42,.91);--line:rgba(255,255,255,.11);--muted:#9da8bd;--text:#f4f6fc;--accent:#a78bfa;--board:#f5f5f2;--grid:#20242d;--x:#e34252;--o:#2677dc;--cell:34px}
+:root{--bg:#10131c;--panel:rgba(24,29,42,.91);--line:rgba(255,255,255,.11);--muted:#9da8bd;--text:#f4f6fc;--accent:#a78bfa;--board:#f5f5f2;--grid:#20242d;--x:#e34252;--o:#2677dc;--cell:34px;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 body{background:radial-gradient(ellipse at 15% 0%,#34304e 0,transparent 42%),radial-gradient(ellipse at 90% 100%,#172d3a 0,transparent 42%),#10131c}
 #wallpaper{position:fixed;inset:0;background-size:cover;background-position:center;opacity:.22;pointer-events:none;z-index:0}
 #water{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.6}
-.app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;max-width:1500px;margin:auto;padding: max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));gap:10px}
+.app{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;max-width:1800px;margin:auto;padding:max(7px,var(--safe-top)) 12px max(7px,var(--safe-bottom));gap:8px;transition:padding .25s ease}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px}
 .brand{display:flex;align-items:center;gap:11px}.brandmark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#b9a3ff,#6547c5);display:grid;place-items:center;font-weight:1000;color:#151122;box-shadow:0 5px 22px #8e6bff55;font-size:19px}
 .brand h1{font-size:15px;letter-spacing:2px;margin:0;font-weight:950}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:3px}
@@ -26,9 +29,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;flex:1;min-
 .piece-mini{width:29px;height:29px;display:grid;place-items:center;font-weight:1000;font-size:20px}
 .player strong{display:block;font-size:11px}.player small{color:var(--muted);font-size:10px}.score{margin-left:auto;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
 #turnMessage{font-size:12px;color:#d6dbea;font-weight:700;padding:0 3px;min-width:110px;text-align:right}
-.board-shell{flex:1;min-height:230px;position:relative;border-radius:17px;border:1px solid #ffffff20;background:rgba(10,13,21,.55);padding:9px;overflow:hidden;box-shadow:0 18px 55px #0005}
-.board-viewport{position:relative;width:100%;height:100%;overflow:hidden;border-radius:11px;touch-action:none;background:#161b25}
-#board{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;user-select:none}
+.board-shell{flex:1;min-height:230px;min-width:0;position:relative;border-radius:17px;border:1px solid #ffffff20;background:linear-gradient(145deg,rgba(28,34,49,.82),rgba(8,11,18,.88));padding:7px;overflow:hidden;box-shadow:0 18px 55px #0005,inset 0 1px #ffffff12;transition:all .25s ease}
+.board-viewport{position:relative;width:100%;height:100%;overflow:hidden;border-radius:11px;touch-action:none;background:#161b25;overscroll-behavior:contain}
+#board{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-select:none;contain:layout paint}
 #board canvas{display:block}
 .board-hint{position:absolute;bottom:9px;left:12px;background:#0d111bd9;color:#d5d9e5;border:1px solid #ffffff20;padding:6px 9px;border-radius:8px;font-size:10px;pointer-events:none}
 .zoom-controls{position:absolute;right:10px;bottom:10px;display:flex;gap:5px}
@@ -49,7 +52,22 @@ input[type=file]{width:100%;font-size:11px;color:var(--muted)}
 #toast{position:fixed;z-index:10;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:#25283a;border:1px solid #ffffff24;padding:10px 15px;border-radius:12px;font-size:12px;transition:.25s;pointer-events:none;max-width:90%;text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
 #soundcloudFrame{width:100%;height:115px;border:0;border-radius:9px;background:#111724}
 footer{font-size:9px;color:#8993a7;text-align:center;padding:0 4px}
-@media(max-width:850px){main{grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) auto}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.sidebar .wide{grid-column:1/-1}.board-shell{min-height:320px}.app{padding-left:9px;padding-right:9px}.header-actions button{padding:8px}.card{padding:11px}}
+#controlsToggle{position:fixed;z-index:30;top:calc(var(--safe-top) + 9px);right:12px;min-height:42px;padding:10px 14px;border-radius:13px;background:rgba(24,29,42,.94);border:1px solid #ffffff35;box-shadow:0 8px 26px #0007;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#controlsToggle .toggle-icon{font-size:16px;margin-right:5px}
+.controls-hidden .app{max-width:none;padding:calc(var(--safe-top) + 3px) 4px calc(var(--safe-bottom) + 4px);gap:3px}
+.controls-hidden header,.controls-hidden .sidebar,.controls-hidden .toolbar,.controls-hidden footer{display:none!important}
+.controls-hidden main{display:flex;min-height:0;flex:1;width:100%}
+.controls-hidden .play-area{gap:3px;width:100%;min-height:0}
+.controls-hidden .statusbar{padding:0 5px;min-height:39px}
+.controls-hidden .board-shell{padding:2px;border-radius:9px;min-height:0;border-radius:10px}
+.controls-hidden .board-viewport{border-radius:7px}
+.controls-hidden .board-hint{bottom:7px;left:8px;opacity:.72}
+.controls-hidden .zoom-controls{right:7px;bottom:7px}
+.controls-hidden #controlsToggle{top:calc(var(--safe-top) + 5px);right:7px}
+.player{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b7a1ff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(max-width:850px){main{grid-template-columns:1fr;grid-template-rows:minmax(280px,1fr) auto}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;max-height:34vh}.sidebar .wide{grid-column:1/-1}.board-shell{min-height:280px}.app{padding-left:7px;padding-right:7px}.header-actions button{padding:8px}.card{padding:11px}}
 @media(max-width:520px){.brand h1{font-size:13px}.brandmark{width:34px;height:34px}.header-actions button{font-size:10px;padding:7px}.sidebar{grid-template-columns:1fr 1fr}.board-shell{min-height:290px}.player{padding:8px}.player small{font-size:9px}.score{font-size:17px}.statusbar{gap:6px}}
 </style>
 </head>
@@ -71,7 +89,7 @@ footer{font-size:9px;color:#8993a7;text-align:center;padding:0 4px}
  </div>
  <div class="board-shell">
   <div class="board-viewport" id="viewport"><div id="board"><canvas id="boardCanvas"></canvas></div></div>
-  <div class="board-hint">75 × 75 giao điểm · Kéo để di chuyển · Chụm để zoom</div>
+  <div class="board-hint">75 × 75 ô vuông · Chạm để đánh · Kéo để di chuyển · Chụm để zoom</div>
   <div class="zoom-controls"><button id="zoomOut">−</button><button id="centerBoard">⌖</button><button id="zoomIn">＋</button></div>
  </div>
  <div class="toolbar"><button id="undo">↶ Hoàn tác</button><button id="restart">⟳ Chơi lại</button><button id="flip">⇄ Đổi X/O</button><button id="hint">✦ Gợi ý</button></div>
@@ -116,6 +134,7 @@ footer{font-size:9px;color:#8993a7;text-align:center;padding:0 4px}
 </main>
 <footer>GOMOKU — THE FIVE · Chơi offline · Tiến trình ván hiện tại được giữ trong phiên mở ứng dụng</footer>
 </div>
+<button id="controlsToggle" type="button" aria-pressed="false"><span class="toggle-icon">☰</span>Ẩn điều khiển</button>
 <div id="toast"></div>
 <audio id="audio" preload="metadata"></audio>
 <script>
@@ -126,62 +145,217 @@ const audio=document.getElementById('audio');
 let grid=Array.from({length:N},()=>Array(N).fill('')),turn='X',moves=[],scores={X:0,O:0},winner=null,mode='ai',aiBusy=false,playerSide='X',theme='classic',cell=34,scale=1,offsetX=0,offsetY=0,drag=null,pointers=new Map(),lastTap=0,loop=false,playlist=[],trackIndex=0,waterOn=true,wallpaperURL=null;
 const themes={classic:{bg:'#f5f5f2',line:'#20242d',X:'#e34252',O:'#2677dc',glow:false},neon:{bg:'#111722',line:'#aeb8c9',X:'#ff405b',O:'#28aaff',glow:true},royal:{bg:'#111722',line:'#aeb8c9',X:'#f5c842',O:'#a879ff',glow:true}};
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2200)}
-function setupCanvas(){const dpr=Math.min(devicePixelRatio||1,2);cvs.width=N*cell*dpr;cvs.height=N*cell*dpr;cvs.style.width=(N*cell)+'px';cvs.style.height=(N*cell)+'px';ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+function setupCanvas(){
+ const dpr=Math.min(window.devicePixelRatio||1,2),w=N*cell,h=N*cell;
+ cvs.width=Math.round(w*dpr);cvs.height=Math.round(h*dpr);
+ cvs.style.width=w+'px';cvs.style.height=h+'px';
+ ctx.setTransform(dpr,0,0,dpr,0,0);draw();
+}
+let lastPieceAnimation=0;
 function draw(){
- const t=themes[theme],w=N*cell,h=N*cell;ctx.clearRect(0,0,w,h);ctx.fillStyle=t.bg;ctx.fillRect(0,0,w,h);
- ctx.strokeStyle=t.line;ctx.lineWidth=theme==='classic'?1.15:1.0;ctx.globalAlpha=theme==='classic'?.88:.82;
- for(let i=0;i<N;i++){let p=cell/2+i*cell;ctx.beginPath();ctx.moveTo(cell/2,p);ctx.lineTo(w-cell/2,p);ctx.stroke();ctx.beginPath();ctx.moveTo(p,cell/2);ctx.lineTo(p,h-cell/2);ctx.stroke()}
- ctx.globalAlpha=1;
- // Subtle coordinate markers at the traditional center region.
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=grid[y][x];if(!v)continue;drawPiece(x,y,v)}
- if(moves.length){let m=moves[moves.length-1];ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.globalAlpha=.9;ctx.strokeRect(m.x*cell+cell/2-5,m.y*cell+cell/2-5,10,10);ctx.globalAlpha=1}
+ const t=themes[theme],w=N*cell,h=N*cell;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle=t.bg;ctx.fillRect(0,0,w,h);
+ // 75 × 75 actual squares: 76 boundary lines in each direction.
+ ctx.save();ctx.strokeStyle=t.line;ctx.lineWidth=theme==='classic'?1.05:1.15;
+ ctx.globalAlpha=theme==='classic'?.9:.88;ctx.beginPath();
+ for(let i=0;i<=N;i++){
+  const p=i*cell+.5;
+  ctx.moveTo(p,0);ctx.lineTo(p,h);
+  ctx.moveTo(0,p);ctx.lineTo(w,p);
+ }
+ ctx.stroke();ctx.restore();
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const v=grid[y][x];if(v)drawPiece(x,y,v);
+ }
+ if(moves.length){
+  const m=moves[moves.length-1],cx=m.x*cell+cell/2,cy=m.y*cell+cell/2;
+  ctx.save();ctx.strokeStyle=theme==='classic'?'rgba(25,30,40,.72)':'rgba(255,255,255,.9)';
+  ctx.lineWidth=1.5;ctx.setLineDash([3,2]);ctx.strokeRect(m.x*cell+3,m.y*cell+3,cell-6,cell-6);
+  ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(cx,cy,1.6,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
 }
 function drawPiece(x,y,v){
- const t=themes[theme],c=v==='X'?t.X:t.O,cx=cell/2+x*cell,cy=cell/2+y*cell,r=cell*.34;
- ctx.save();ctx.translate(cx,cy);
- if(t.glow){ctx.shadowColor=c;ctx.shadowBlur=13}
- // 3D beveled glossy round stone, with a crisp raised X/O engraving.
- let g=ctx.createRadialGradient(-r*.38,-r*.48,r*.08,0,0,r*1.35);g.addColorStop(0,'#ffffff');g.addColorStop(.16,c);g.addColorStop(.68,c);g.addColorStop(1,'#10131c');
- ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,2,r*1.02,r*.9,0,0,Math.PI*2);ctx.fill();
- ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(-.5,-1,r*.94,r*.83,-.12,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
- ctx.fillStyle='rgba(255,255,255,.24)';ctx.beginPath();ctx.ellipse(-r*.32,-r*.38,r*.23,r*.10,-.55,0,Math.PI*2);ctx.fill();
- ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=v==='X'?'#fff0f1':'#edf6ff';ctx.lineWidth=cell*.105;ctx.shadowColor='#0009';ctx.shadowBlur=2;
- if(v==='X'){ctx.beginPath();ctx.moveTo(-r*.43,-r*.43);ctx.lineTo(r*.43,r*.43);ctx.moveTo(r*.43,-r*.43);ctx.lineTo(-r*.43,r*.43);ctx.stroke()}
- else{ctx.beginPath();ctx.ellipse(0,0,r*.43,r*.48,0,0,Math.PI*2);ctx.stroke()}
+ const t=themes[theme],color=v==='X'?t.X:t.O,cx=x*cell+cell/2,cy=y*cell+cell/2;
+ const size=cell*.66,half=size/2,bar=cell*.145;
+ const isLast=moves.length&&moves[moves.length-1].x===x&&moves[moves.length-1].y===y;
+ let pulse=1;
+ if(isLast&&lastPieceAnimation){const elapsed=performance.now()-lastPieceAnimation;if(elapsed<260)pulse=.84+.16*(1-Math.pow(1-elapsed/260,3))}
+ ctx.save();ctx.translate(cx,cy);ctx.scale(pulse,pulse);
+ const dark=theme==='classic'?'#651b28':(v==='X'?'#690d25':'#073d70');
+ const light=v==='X'?'#fff0f1':'#e9f6ff';
+ // Neon is deliberately restrained so the silhouette stays crisp.
+ if(t.glow){ctx.shadowColor=color;ctx.shadowBlur=theme==='neon'?15:9}
+ if(v==='X'){
+  const strokes=[
+   [[-half,-half],[half,half]],
+   [[half,-half],[-half,half]]
+  ];
+  // Offset extrusion first, then the bevel and glossy front surface.
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.save();ctx.translate(1.5,3.2);ctx.strokeStyle='rgba(0,0,0,.58)';ctx.lineWidth=bar+3;ctx.shadowColor='#000';ctx.shadowBlur=5;
+  strokes.forEach(s=>{ctx.beginPath();ctx.moveTo(...s[0]);ctx.lineTo(...s[1]);ctx.stroke()});ctx.restore();
+  ctx.shadowBlur=t.glow?12:4;ctx.shadowColor=t.glow?color:'#0008';
+  const g=ctx.createLinearGradient(-half,-half,half,half);g.addColorStop(0,'#ffffff');g.addColorStop(.18,color);g.addColorStop(.58,color);g.addColorStop(1,dark);
+  ctx.strokeStyle=dark;ctx.lineWidth=bar+3;
+  strokes.forEach(s=>{ctx.beginPath();ctx.moveTo(s[0][0]+.7,s[0][1]+2.1);ctx.lineTo(s[1][0]+.7,s[1][1]+2.1);ctx.stroke()});
+  ctx.strokeStyle=g;ctx.lineWidth=bar;strokes.forEach(s=>{ctx.beginPath();ctx.moveTo(...s[0]);ctx.lineTo(...s[1]);ctx.stroke()});
+  ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.52)';ctx.lineWidth=1.15;
+  strokes.forEach(s=>{ctx.beginPath();ctx.moveTo(s[0][0]+.2,s[0][1]-.7);ctx.lineTo(s[1][0]+.2,s[1][1]-.7);ctx.stroke()});
+ }else{
+  // Hollow metal ring: the center remains completely transparent.
+  const radius=cell*.245,ring=cell*.145;
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.save();ctx.translate(1.3,3.1);ctx.strokeStyle='rgba(0,0,0,.62)';ctx.lineWidth=ring+3;ctx.shadowColor='#000';ctx.shadowBlur=6;
+  ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();ctx.restore();
+  ctx.shadowColor=t.glow?color:'#0008';ctx.shadowBlur=t.glow?13:4;
+  ctx.strokeStyle=dark;ctx.lineWidth=ring+3;ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();
+  const g=ctx.createLinearGradient(-radius,-radius,radius,radius);
+  g.addColorStop(0,'#ffffff');g.addColorStop(.16,color);g.addColorStop(.55,color);g.addColorStop(1,dark);
+  ctx.strokeStyle=g;ctx.lineWidth=ring;ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();
+  ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.62)';ctx.lineWidth=1.25;
+  ctx.beginPath();ctx.arc(0,0,radius-ring*.45,Math.PI*1.08,Math.PI*1.82);ctx.stroke();
+ }
+ // Small specular glint, separate from the readable piece silhouette.
+ ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.42)';
+ ctx.beginPath();ctx.ellipse(-cell*.13,-cell*.20,cell*.075,cell*.025,-.55,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
+function animateLastPiece(){lastPieceAnimation=performance.now();draw();const start=lastPieceAnimation;function frame(){if(performance.now()-start>270){draw();return}draw();requestAnimationFrame(frame)}requestAnimationFrame(frame)}
 function applyTransform(){board.style.transform=`translate(${offsetX}px,${offsetY}px) scale(${scale})`}
-function fitBoard(){let vw=viewport.clientWidth,vh=viewport.clientHeight;scale=Math.min(vw/(12*cell),vh/(12*cell));scale=Math.max(.45,Math.min(2.5,scale));offsetX=(vw-N*cell*scale)/2;offsetY=(vh-N*cell*scale)/2; // Start around center of full board
- offsetX=vw/2-(N*cell/2)*scale;offsetY=vh/2-(N*cell/2)*scale;applyTransform()}
-function zoomAt(factor,x=viewport.clientWidth/2,y=viewport.clientHeight/2){let ns=Math.max(.22,Math.min(2.8,scale*factor));let bx=(x-offsetX)/scale,by=(y-offsetY)/scale;scale=ns;offsetX=x-bx*scale;offsetY=y-by*scale;applyTransform()}
-function screenToCell(clientX,clientY){let r=viewport.getBoundingClientRect(),x=(clientX-r.left-offsetX)/scale,y=(clientY-r.top-offsetY)/scale;let ix=Math.round((x-cell/2)/cell),iy=Math.round((y-cell/2)/cell);if(ix<0||iy<0||ix>=N||iy>=N)return null;let px=cell/2+ix*cell,py=cell/2+iy*cell;if(Math.hypot(x-px,y-py)>cell*.48)return null;return{x:ix,y:iy}}
+function fitBoard(){
+ const vw=viewport.clientWidth,vh=viewport.clientHeight;
+ if(!vw||!vh)return;
+ // Fit the complete 75 × 75-cell board in the available play area.
+ scale=Math.min(vw/(N*cell),vh/(N*cell));
+ scale=Math.max(.12,Math.min(2.8,scale));
+ offsetX=(vw-N*cell*scale)/2;offsetY=(vh-N*cell*scale)/2;
+ applyTransform();
+}
+function zoomAt(factor,x=viewport.clientWidth/2,y=viewport.clientHeight/2){
+ let ns=Math.max(.12,Math.min(3.2,scale*factor));
+ let bx=(x-offsetX)/scale,by=(y-offsetY)/scale;
+ scale=ns;offsetX=x-bx*scale;offsetY=y-by*scale;applyTransform();
+}
+function screenToCell(clientX,clientY){
+ const r=viewport.getBoundingClientRect();
+ const x=(clientX-r.left-offsetX)/scale,y=(clientY-r.top-offsetY)/scale;
+ if(x<0||y<0||x>=N*cell||y>=N*cell)return null;
+ const ix=Math.floor(x/cell),iy=Math.floor(y/cell);
+ if(ix<0||iy<0||ix>=N||iy>=N)return null;
+ return{x:ix,y:iy};
+}
 function updateUI(){document.getElementById('playerX').classList.toggle('current',turn==='X'&&!winner);document.getElementById('playerO').classList.toggle('current',turn==='O'&&!winner);document.getElementById('subX').textContent=winner?(winner==='X'?'Chiến thắng':'Đã kết thúc'):(turn==='X'?'Đang lượt':'Chờ lượt');document.getElementById('subO').textContent=winner?(winner==='O'?'Chiến thắng':'Đã kết thúc'):(turn==='O'?'Đang lượt':'Chờ lượt');document.getElementById('scoreX').textContent=scores.X;document.getElementById('scoreO').textContent=scores.O;document.getElementById('turnMessage').textContent=winner?`🎉 ${winner} chiến thắng!`:aiBusy?'AI đang suy nghĩ…':`Lượt ${turn}`;document.getElementById('nameX').textContent=mode==='ai'?(playerSide==='X'?'BẠN · X':'AI · X'):'NGƯỜI CHƠI X';document.getElementById('nameO').textContent=mode==='ai'?(playerSide==='O'?'BẠN · O':'AI · O'):'NGƯỜI CHƠI O';document.getElementById('miniX').style.color=themes[theme].X;document.getElementById('miniO').style.color=themes[theme].O}
 function countLine(x,y,dx,dy,p){let n=1;for(let s=1;s<5;s++){let a=x+dx*s,b=y+dy*s;if(a<0||b<0||a>=N||b>=N||grid[b][a]!==p)break;n++}for(let s=1;s<5;s++){let a=x-dx*s,b=y-dy*s;if(a<0||b<0||a>=N||b>=N||grid[b][a]!==p)break;n++}return n}
 function isWin(x,y,p){return [[1,0],[0,1],[1,1],[1,-1]].some(([dx,dy])=>countLine(x,y,dx,dy,p)>=5)}
-function play(x,y,p=turn){if(winner||grid[y][x]||aiBusy)return false;grid[y][x]=p;moves.push({x,y,p});draw();if(isWin(x,y,p)){winner=p;scores[p]++;updateUI();toast(`${p} chiến thắng!`);return true}if(moves.length===N*N){winner='HÒA';updateUI();toast('Bàn cờ hòa!');return true}turn=p==='X'?'O':'X';updateUI();return true}
+function play(x,y,p=turn){if(winner||grid[y][x]||aiBusy)return false;grid[y][x]=p;moves.push({x,y,p});animateLastPiece();if(isWin(x,y,p)){winner=p;scores[p]++;updateUI();toast(`${p} chiến thắng!`);return true}if(moves.length===N*N){winner='HÒA';updateUI();toast('Bàn cờ hòa!');return true}turn=p==='X'?'O':'X';updateUI();return true}
 function newRound(resetScore=false){grid=Array.from({length:N},()=>Array(N).fill(''));moves=[];winner=null;aiBusy=false;turn=document.getElementById('first').value;draw();updateUI();if(resetScore)scores={X:0,O:0};updateUI();if(mode==='ai'&&turn!==playerSide)setTimeout(aiMove,350)}
 function undo(){if(aiBusy||!moves.length)return;let count=mode==='ai'?Math.min(2,moves.length):1;while(count--&&moves.length){let m=moves.pop();grid[m.y][m.x]=''}winner=null;turn=moves.length? (moves[moves.length-1].p==='X'?'O':'X'):document.getElementById('first').value;draw();updateUI()}
-function candidates(){let set=new Map();if(!moves.length)return[{x:37,y:37}];for(let m of moves){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){let x=m.x+dx,y=m.y+dy;if(x>=0&&y>=0&&x<N&&y<N&&!grid[y][x])set.set(x+','+y,{x,y})}}return [...set.values()]}
-function evaluateAt(x,y,p){grid[y][x]=p;let score=0;for(let [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){let own=1,open=0;for(let s=1;s<5;s++){let a=x+dx*s,b=y+dy*s;if(a<0||b<0||a>=N||b>=N)break;if(grid[b][a]===p)own++;else{if(!grid[b][a])open++;break}}for(let s=1;s<5;s++){let a=x-dx*s,b=y-dy*s;if(a<0||b<0||a>=N||b>=N)break;if(grid[b][a]===p)own++;else{if(!grid[b][a])open++;break}}let vals={1:2,2:18,3:180,4:18000,5:10000000};score+=vals[Math.min(5,own)]*(open===2?1:open===1?.38:.04)}grid[y][x]='';return score}
-function aiChoose(){let cand=candidates(),opp=turn==='X'?'O':'X',diff=document.getElementById('difficulty').value;if(diff==='easy'&&Math.random()<.27){return cand[Math.floor(Math.random()*cand.length)]}
- let ranked=cand.map(c=>{let attack=evaluateAt(c.x,c.y,turn),def=evaluateAt(c.x,c.y,opp);let center=-(Math.abs(c.x-37)+Math.abs(c.y-37))*.06;return{...c,score:attack*1.12+def*1.02+center+Math.random()*(diff==='easy'?80:diff==='normal'?5:0.1)}}).sort((a,b)=>b.score-a.score);
- if(diff==='easy')return ranked[Math.floor(Math.random()*Math.min(8,ranked.length))];
+function candidates(){
+ const set=new Map();
+ if(!moves.length)return[{x:37,y:37}];
+ // Search near existing stones; expanding to radius 2 preserves tactical replies.
+ for(const m of moves)for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  const x=m.x+dx,y=m.y+dy;
+  if(x>=0&&y>=0&&x<N&&y<N&&!grid[y][x])set.set(x+','+y,{x,y});
+ }
+ return [...set.values()];
+}
+const DIRECTIONS=[[1,0],[0,1],[1,1],[1,-1]];
+function lineThreat(x,y,dx,dy,p){
+ let count=1,open=0;
+ for(const sign of [1,-1]){
+  let k=1;
+  while(k<=4){
+   const a=x+dx*k*sign,b=y+dy*k*sign;
+   if(a<0||b<0||a>=N||b>=N)break;
+   if(grid[b][a]===p){count++;k++;continue}
+   if(!grid[b][a])open++;
+   break;
+  }
+ }
+ if(count>=5)return 1000000000;
+ if(count===4)return open===2?18000000:open===1?2200000:0;
+ if(count===3)return open===2?260000:open===1?26000:0;
+ if(count===2)return open===2?4200:open===1?650:0;
+ return open===2?45:open===1?8:1;
+}
+function evaluateAt(x,y,p){
+ if(grid[y][x])return-Infinity;
+ grid[y][x]=p;let score=0;
+ for(const [dx,dy] of DIRECTIONS)score+=lineThreat(x,y,dx,dy,p);
+ grid[y][x]='';return score;
+}
+function immediateMove(p,cand){
+ for(const c of cand)if(evaluateAt(c.x,c.y,p)>=100000000)return c;
+ return null;
+}
+function rankMoves(cand,player,opponent){
+ return cand.map(c=>{
+  const attack=evaluateAt(c.x,c.y,player),defense=evaluateAt(c.x,c.y,opponent);
+  const center=-(Math.abs(c.x-37)+Math.abs(c.y-37))*.025;
+  return{...c,attack,defense,score:attack*1.08+defense*1.16+center};
+ }).sort((a,b)=>b.score-a.score);
+}
+function aiChoose(){
+ const cand=candidates();if(!cand.length)return null;
+ const me=turn,opp=me==='X'?'O':'X',diff=document.getElementById('difficulty').value;
+ const win=immediateMove(me,cand);if(win)return win;
+ const mustBlock=immediateMove(opp,cand);if(mustBlock)return mustBlock;
+ let ranked=rankMoves(cand,me,opp);
+ if(diff==='easy'){
+  const pool=ranked.slice(0,Math.min(10,ranked.length));
+  return Math.random()<.28?pool[Math.floor(Math.random()*pool.length)]:ranked[Math.floor(Math.random()*Math.min(4,ranked.length))];
+ }
  if(diff==='normal')return ranked[0];
- // Deeper tactical lookahead: immediate wins/blocks first, then evaluate strongest local threats.
- let win=ranked.find(c=>evaluateAt(c.x,c.y,turn)>500000);if(win)return win;
- let block=ranked.find(c=>evaluateAt(c.x,c.y,opp)>500000);if(block)return block;
- if(diff==='hard')return ranked[0];
- // Nightmare: test opponent's best reply and choose the move minimizing their best evaluation.
- let top=ranked.slice(0,Math.min(12,ranked.length)),best=null,bestScore=-Infinity;
- for(let c of top){grid[c.y][c.x]=turn;let replies=candidates();let worst=0;for(let q of replies){let s=evaluateAt(q.x,q.y,opp);if(s>worst)worst=s}grid[c.y][c.x]='';let score=c.score-worst*.82;if(score>bestScore){bestScore=score;best=c}}
- return best||ranked[0]}
+ if(diff==='hard'){
+  // Prefer moves that create multiple independent forcing threats.
+  for(const c of ranked.slice(0,Math.min(18,ranked.length))){
+   grid[c.y][c.x]=me;
+   let threats=0;
+   for(const q of candidates())if(evaluateAt(q.x,q.y,me)>=200000)threats++;
+   grid[c.y][c.x]='';
+   c.score+=Math.min(threats,4)*95000;
+  }
+  ranked.sort((a,b)=>b.score-a.score);return ranked[0];
+ }
+ // Nightmare: two-ply minimax over a tactically ranked candidate set.
+ let best=null,bestScore=-Infinity;
+ for(const c of ranked.slice(0,Math.min(12,ranked.length))){
+  grid[c.y][c.x]=me;
+  const replies=candidates(),replyWin=immediateMove(opp,replies);
+  let worst=replyWin?100000000:0;
+  if(!replyWin){
+   const replyRank=rankMoves(replies,opp,me).slice(0,10);
+   for(const q of replyRank){
+    grid[q.y][q.x]=opp;
+    const counter=candidates();
+    const ourBest=rankMoves(counter,me,opp)[0];
+    let value=q.score-(ourBest?ourBest.score*.52:0);
+    if(value>worst)worst=value;
+    grid[q.y][q.x]='';
+   }
+  }
+  grid[c.y][c.x]='';
+  const value=c.score-worst*.92;
+  if(value>bestScore){bestScore=value;best=c}
+ }
+ return best||ranked[0];
+}
 function aiMove(){if(mode!=='ai'||winner||turn===playerSide||aiBusy)return;aiBusy=true;updateUI();setTimeout(()=>{if(winner){aiBusy=false;return}let c=aiChoose();aiBusy=false;if(c)play(c.x,c.y,turn)},250)}
 function hint(){if(winner)return;let p=turn,c=candidates().map(c=>({...c,s:evaluateAt(c.x,c.y,p)+evaluateAt(c.x,c.y,p==='X'?'O':'X')*.8})).sort((a,b)=>b.s-a.s)[0];if(!c)return;let old=grid[c.y][c.x];grid[c.y][c.x]=p;draw();setTimeout(()=>{grid[c.y][c.x]=old;draw()},650);toast(`Gợi ý: hàng ${c.y+1}, cột ${c.x+1}`)}
 viewport.addEventListener('pointerdown',e=>{viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY,moved:false};else if(pointers.size===2){let a=[...pointers.values()];drag={pinch:true,dist:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale,mid:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}}});
 viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&drag?.pinch){let a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};zoomAt(d/drag.dist,mid.x-viewport.getBoundingClientRect().left,mid.y-viewport.getBoundingClientRect().top);drag.dist=d;return}if(drag&&!drag.pinch){let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;offsetX=drag.ox+dx;offsetY=drag.oy+dy;applyTransform()}});
-function pointerEnd(e){let was=drag;pointers.delete(e.pointerId);if(pointers.size===0){if(was&&!was.pinch&&!was.moved){let c=screenToCell(e.clientX,e.clientY);if(c&&!(mode==='ai'&&turn!==playerSide))if(play(c.x,c.y))if(mode==='ai'&&!winner&&turn!==playerSide)aiMove()}drag=null}else if(pointers.size===1){let a=[...pointers.values()][0];drag={x:a.x,y:a.y,ox:offsetX,oy:offsetY,moved:true}}}
+function pointerEnd(e){let was=drag;pointers.delete(e.pointerId);if(pointers.size===0){if(was&&!was.pinch&&!was.moved&&!aiBusy){let c=screenToCell(e.clientX,e.clientY);if(c&&!(mode==='ai'&&turn!==playerSide))if(play(c.x,c.y))if(mode==='ai'&&!winner&&turn!==playerSide)aiMove()}drag=null}else if(pointers.size===1){let a=[...pointers.values()][0];drag={x:a.x,y:a.y,ox:offsetX,oy:offsetY,moved:true}}}
 viewport.addEventListener('pointerup',pointerEnd);viewport.addEventListener('pointercancel',pointerEnd);
 viewport.addEventListener('wheel',e=>{e.preventDefault();let r=viewport.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const controlsToggle=document.getElementById('controlsToggle');
+let controlsHidden=false;
+controlsToggle.onclick=()=>{
+ controlsHidden=!controlsHidden;document.body.classList.toggle('controls-hidden',controlsHidden);
+ controlsToggle.setAttribute('aria-pressed',String(controlsHidden));
+ controlsToggle.innerHTML=controlsHidden?'<span class="toggle-icon">☰</span>Hiện điều khiển':'<span class="toggle-icon">☰</span>Ẩn điều khiển';
+ requestAnimationFrame(()=>{fitBoard();});
+};
 document.getElementById('zoomIn').onclick=()=>zoomAt(1.2);document.getElementById('zoomOut').onclick=()=>zoomAt(.83);document.getElementById('centerBoard').onclick=fitBoard;
 document.getElementById('newGame').onclick=()=>newRound(true);document.getElementById('restart').onclick=()=>newRound(false);document.getElementById('undo').onclick=undo;document.getElementById('hint').onclick=hint;
 document.getElementById('flip').onclick=()=>{playerSide=playerSide==='X'?'O':'X';newRound(false);toast(`Bạn sẽ chơi quân ${playerSide}`)};
@@ -208,7 +382,9 @@ document.getElementById('soundToggle').onclick=e=>{audio.muted=!audio.muted;e.ta
 const wc=document.getElementById('water'),wctx=wc.getContext('2d');let drops=[],lastDrop=0;
 function resizeWater(){let d=Math.min(devicePixelRatio||1,2);wc.width=innerWidth*d;wc.height=innerHeight*d;wctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',resizeWater);resizeWater();
 function waterFrame(ts){if(waterOn&&ts-lastDrop>1250&&drops.length<12){drops.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1,age:0});lastDrop=ts}wctx.clearRect(0,0,innerWidth,innerHeight);for(let i=drops.length-1;i>=0;i--){let d=drops[i];d.age+=.016;d.r+=.48;let alpha=Math.max(0,.18-d.age*.009);for(let k=0;k<2;k++){wctx.beginPath();wctx.ellipse(d.x,d.y,d.r*(1+k*.48),d.r*(.48+k*.24),0,0,Math.PI*2);wctx.strokeStyle=`rgba(190,207,255,${alpha*(1-k*.35)})`;wctx.lineWidth=1;wctx.stroke()}if(d.age>3.5)drops.splice(i,1)}requestAnimationFrame(waterFrame)}requestAnimationFrame(waterFrame);
-setupCanvas();updateUI();setTimeout(fitBoard,50);addEventListener('resize',()=>setTimeout(fitBoard,80));
+setupCanvas();updateUI();setTimeout(fitBoard,80);
+let resizeTimer=0;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(scale<.35)fitBoard();},120)});
+if(mode==='ai'&&turn!==playerSide)setTimeout(aiMove,350);
 })();
 </script>
 </body>
