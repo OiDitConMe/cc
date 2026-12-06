@@ -34,6 +34,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;flex:1;min-
 #board{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-select:none;contain:layout paint}
 #board canvas{display:block}
 .board-hint{position:absolute;bottom:9px;left:12px;background:#0d111bd9;color:#d5d9e5;border:1px solid #ffffff20;padding:6px 9px;border-radius:8px;font-size:10px;pointer-events:none}
+.coord-panel{display:none;align-items:center;gap:8px;padding:9px 11px;border:1px solid #a78bfa55;border-radius:12px;background:rgba(24,29,42,.94)}.coord-panel.visible{display:flex}.coord-panel label{font-size:11px;font-weight:800;white-space:nowrap;color:#e5dcff}.coord-panel input{min-width:0;flex:1;background:#111724;color:#fff;border:1px solid #ffffff2b;border-radius:9px;padding:10px 11px;font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;outline:none}.coord-panel button{white-space:nowrap}.coord-note{font-size:9px;color:var(--muted);line-height:1.35}@media(max-width:520px){.coord-panel{gap:6px;padding:7px}.coord-panel label{font-size:10px}.coord-panel button{padding:9px 10px}}
 .zoom-controls{position:absolute;right:10px;bottom:10px;display:flex;gap:5px}
 .zoom-controls button{width:34px;height:34px;padding:0;font-size:17px;background:#111827e8}
 .toolbar{display:flex;gap:7px;flex-wrap:wrap}.toolbar button{flex:1;min-width:76px}
@@ -65,7 +66,7 @@ footer{font-size:9px;color:#8993a7;text-align:center;padding:0 4px}
 .controls-hidden .zoom-controls{right:7px;bottom:7px}
 .controls-hidden #controlsToggle{top:calc(var(--safe-top) + 5px);right:7px}
 .player{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b7a1ff;outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b7a1ff;outline-offset:2px}button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(max-width:850px){main{grid-template-columns:1fr;grid-template-rows:minmax(280px,1fr) auto}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;max-height:34vh}.sidebar .wide{grid-column:1/-1}.board-shell{min-height:280px}.app{padding-left:7px;padding-right:7px}.header-actions button{padding:8px}.card{padding:11px}}
 @media(max-width:520px){.brand h1{font-size:13px}.brandmark{width:34px;height:34px}.header-actions button{font-size:10px;padding:7px}.sidebar{grid-template-columns:1fr 1fr}.board-shell{min-height:290px}.player{padding:8px}.player small{font-size:9px}.score{font-size:17px}.statusbar{gap:6px}}
@@ -89,15 +90,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
  </div>
  <div class="board-shell">
   <div class="board-viewport" id="viewport"><div id="board"><canvas id="boardCanvas"></canvas></div></div>
-  <div class="board-hint">75 × 75 ô vuông · Chạm để đánh · Kéo để di chuyển · Chụm để zoom</div>
+  <div class="board-hint">Bàn cờ vuông · Chạm để đánh · Kéo để di chuyển · Chụm để zoom</div>
   <div class="zoom-controls"><button id="zoomOut">−</button><button id="centerBoard">⌖</button><button id="zoomIn">＋</button></div>
  </div>
+ <div class="coord-panel" id="coordPanel"><label for="coordInput">TỌA ĐỘ</label><input id="coordInput" type="text" inputmode="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="[14D]" aria-label="Nhập tọa độ ô muốn đánh"><button id="coordPlay" class="primary" type="button">Đánh</button></div>
+ <div class="coord-note hidden" id="coordNote">Nhập theo dạng [14D]: hàng 14, cột D. Mỗi lượt chỉ được đánh một ô; nước đã đánh không thể thu hồi.</div>
  <div class="toolbar"><button id="undo">↶ Hoàn tác</button><button id="restart">⟳ Chơi lại</button><button id="flip">⇄ Đổi X/O</button><button id="hint">✦ Gợi ý</button></div>
 </section>
 <aside class="sidebar">
  <div class="card">
   <h2>Chế độ chơi</h2>
-  <div class="field"><label>Đối thủ</label><select id="mode"><option value="ai">Đấu với AI</option><option value="pvp">Hai người chơi</option></select></div>
+  <div class="field"><label>Đối thủ</label><select id="mode"><option value="ai">Đấu với AI</option><option value="pvp">Hai người chơi · 75×75</option><option value="pvp20">Hai người chơi offline · 20×20</option></select></div>
   <div class="field" id="difficultyWrap"><label>Độ khó AI</label><select id="difficulty"><option value="easy">Dễ</option><option value="normal" selected>Thường</option><option value="hard">Khó</option><option value="nightmare">Ác Mộng</option></select></div>
   <div class="field"><label>Người chơi đi trước</label><select id="first"><option value="X">X đi trước</option><option value="O">O đi trước</option></select></div>
   <div class="small-note">Luật Caro truyền thống: ai có 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng.</div>
@@ -140,42 +143,41 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <script>
 (()=>{
 'use strict';
-const N=75, R=5, cvs=document.getElementById('boardCanvas'),ctx=cvs.getContext('2d'),board=document.getElementById('board'),viewport=document.getElementById('viewport');
+let N=75;const R=5, cvs=document.getElementById('boardCanvas'),ctx=cvs.getContext('2d'),board=document.getElementById('board'),viewport=document.getElementById('viewport');
 const audio=document.getElementById('audio');
 let grid=Array.from({length:N},()=>Array(N).fill('')),turn='X',moves=[],scores={X:0,O:0},winner=null,mode='ai',aiBusy=false,playerSide='X',theme='classic',cell=34,scale=1,offsetX=0,offsetY=0,drag=null,pointers=new Map(),lastTap=0,loop=false,playlist=[],trackIndex=0,waterOn=true,wallpaperURL=null;
 const themes={classic:{bg:'#f5f5f2',line:'#20242d',X:'#e34252',O:'#2677dc',glow:false},neon:{bg:'#111722',line:'#aeb8c9',X:'#ff405b',O:'#28aaff',glow:true},royal:{bg:'#111722',line:'#aeb8c9',X:'#f5c842',O:'#a879ff',glow:true}};
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2200)}
+function boardGutter(){return N===20?30:0}
+function boardPixels(){return N*cell+boardGutter()}
 function setupCanvas(){
- const dpr=Math.min(window.devicePixelRatio||1,2),w=N*cell,h=N*cell;
+ const dpr=Math.min(window.devicePixelRatio||1,2),w=boardPixels(),h=boardPixels();
  cvs.width=Math.round(w*dpr);cvs.height=Math.round(h*dpr);
  cvs.style.width=w+'px';cvs.style.height=h+'px';
  ctx.setTransform(dpr,0,0,dpr,0,0);draw();
 }
 let lastPieceAnimation=0;
 function draw(){
- const t=themes[theme],w=N*cell,h=N*cell;
+ const t=themes[theme],g=boardGutter(),w=boardPixels(),h=boardPixels();
  ctx.clearRect(0,0,w,h);ctx.fillStyle=t.bg;ctx.fillRect(0,0,w,h);
- // 75 × 75 actual squares: 76 boundary lines in each direction.
+ // N × N square cells; the compact map has coordinate labels A–T and 1–20.
  ctx.save();ctx.strokeStyle=t.line;ctx.lineWidth=theme==='classic'?1.05:1.15;
  ctx.globalAlpha=theme==='classic'?.9:.88;ctx.beginPath();
- for(let i=0;i<=N;i++){
-  const p=i*cell+.5;
-  ctx.moveTo(p,0);ctx.lineTo(p,h);
-  ctx.moveTo(0,p);ctx.lineTo(w,p);
- }
+ for(let i=0;i<=N;i++){const px=g+i*cell+.5,py=g+i*cell+.5;ctx.moveTo(px,g);ctx.lineTo(px,g+N*cell);ctx.moveTo(g,py);ctx.lineTo(g+N*cell,py)}
  ctx.stroke();ctx.restore();
+ if(N===20){ctx.save();ctx.fillStyle=theme==='classic'?'#303746':'#e6eaf4';ctx.font='700 17px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';for(let x=0;x<N;x++)ctx.fillText(String.fromCharCode(65+x),g+x*cell+cell/2,g/2);for(let y=0;y<N;y++)ctx.fillText(String(y+1),g/2,g+y*cell+cell/2);ctx.restore()}
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   const v=grid[y][x];if(v)drawPiece(x,y,v);
  }
  if(moves.length){
-  const m=moves[moves.length-1],cx=m.x*cell+cell/2,cy=m.y*cell+cell/2;
+  const m=moves[moves.length-1],g=boardGutter(),cx=g+m.x*cell+cell/2,cy=g+m.y*cell+cell/2;
   ctx.save();ctx.strokeStyle=theme==='classic'?'rgba(25,30,40,.72)':'rgba(255,255,255,.9)';
-  ctx.lineWidth=1.5;ctx.setLineDash([3,2]);ctx.strokeRect(m.x*cell+3,m.y*cell+3,cell-6,cell-6);
+  ctx.lineWidth=1.5;ctx.setLineDash([3,2]);ctx.strokeRect(boardGutter()+m.x*cell+3,boardGutter()+m.y*cell+3,cell-6,cell-6);
   ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(cx,cy,1.6,0,Math.PI*2);ctx.fill();ctx.restore();
  }
 }
 function drawPiece(x,y,v){
- const t=themes[theme],color=v==='X'?t.X:t.O,cx=x*cell+cell/2,cy=y*cell+cell/2;
+ const t=themes[theme],color=v==='X'?t.X:t.O,g=boardGutter(),cx=g+x*cell+cell/2,cy=g+y*cell+cell/2;
  const size=cell*.66,half=size/2,bar=cell*.145;
  const isLast=moves.length&&moves[moves.length-1].x===x&&moves[moves.length-1].y===y;
  let pulse=1;
@@ -225,10 +227,10 @@ function applyTransform(){board.style.transform=`translate(${offsetX}px,${offset
 function fitBoard(){
  const vw=viewport.clientWidth,vh=viewport.clientHeight;
  if(!vw||!vh)return;
- // Fit the complete 75 × 75-cell board in the available play area.
- scale=Math.min(vw/(N*cell),vh/(N*cell));
+ // Fit the complete active map, including coordinate margins.
+ const bp=boardPixels();scale=Math.min(vw/bp,vh/bp);
  scale=Math.max(.12,Math.min(2.8,scale));
- offsetX=(vw-N*cell*scale)/2;offsetY=(vh-N*cell*scale)/2;
+ offsetX=(vw-bp*scale)/2;offsetY=(vh-bp*scale)/2;
  applyTransform();
 }
 function zoomAt(factor,x=viewport.clientWidth/2,y=viewport.clientHeight/2){
@@ -238,7 +240,7 @@ function zoomAt(factor,x=viewport.clientWidth/2,y=viewport.clientHeight/2){
 }
 function screenToCell(clientX,clientY){
  const r=viewport.getBoundingClientRect();
- const x=(clientX-r.left-offsetX)/scale,y=(clientY-r.top-offsetY)/scale;
+ const px=(clientX-r.left-offsetX)/scale,py=(clientY-r.top-offsetY)/scale,g=boardGutter(),x=px-g,y=py-g;
  if(x<0||y<0||x>=N*cell||y>=N*cell)return null;
  const ix=Math.floor(x/cell),iy=Math.floor(y/cell);
  if(ix<0||iy<0||ix>=N||iy>=N)return null;
@@ -247,12 +249,12 @@ function screenToCell(clientX,clientY){
 function updateUI(){document.getElementById('playerX').classList.toggle('current',turn==='X'&&!winner);document.getElementById('playerO').classList.toggle('current',turn==='O'&&!winner);document.getElementById('subX').textContent=winner?(winner==='X'?'Chiến thắng':'Đã kết thúc'):(turn==='X'?'Đang lượt':'Chờ lượt');document.getElementById('subO').textContent=winner?(winner==='O'?'Chiến thắng':'Đã kết thúc'):(turn==='O'?'Đang lượt':'Chờ lượt');document.getElementById('scoreX').textContent=scores.X;document.getElementById('scoreO').textContent=scores.O;document.getElementById('turnMessage').textContent=winner?`🎉 ${winner} chiến thắng!`:aiBusy?'AI đang suy nghĩ…':`Lượt ${turn}`;document.getElementById('nameX').textContent=mode==='ai'?(playerSide==='X'?'BẠN · X':'AI · X'):'NGƯỜI CHƠI X';document.getElementById('nameO').textContent=mode==='ai'?(playerSide==='O'?'BẠN · O':'AI · O'):'NGƯỜI CHƠI O';document.getElementById('miniX').style.color=themes[theme].X;document.getElementById('miniO').style.color=themes[theme].O}
 function countLine(x,y,dx,dy,p){let n=1;for(let s=1;s<5;s++){let a=x+dx*s,b=y+dy*s;if(a<0||b<0||a>=N||b>=N||grid[b][a]!==p)break;n++}for(let s=1;s<5;s++){let a=x-dx*s,b=y-dy*s;if(a<0||b<0||a>=N||b>=N||grid[b][a]!==p)break;n++}return n}
 function isWin(x,y,p){return [[1,0],[0,1],[1,1],[1,-1]].some(([dx,dy])=>countLine(x,y,dx,dy,p)>=5)}
-function play(x,y,p=turn){if(winner||grid[y][x]||aiBusy)return false;grid[y][x]=p;moves.push({x,y,p});animateLastPiece();if(isWin(x,y,p)){winner=p;scores[p]++;updateUI();toast(`${p} chiến thắng!`);return true}if(moves.length===N*N){winner='HÒA';updateUI();toast('Bàn cờ hòa!');return true}turn=p==='X'?'O':'X';updateUI();return true}
-function newRound(resetScore=false){grid=Array.from({length:N},()=>Array(N).fill(''));moves=[];winner=null;aiBusy=false;turn=document.getElementById('first').value;draw();updateUI();if(resetScore)scores={X:0,O:0};updateUI();if(mode==='ai'&&turn!==playerSide)setTimeout(aiMove,350)}
-function undo(){if(aiBusy||!moves.length)return;let count=mode==='ai'?Math.min(2,moves.length):1;while(count--&&moves.length){let m=moves.pop();grid[m.y][m.x]=''}winner=null;turn=moves.length? (moves[moves.length-1].p==='X'?'O':'X'):document.getElementById('first').value;draw();updateUI()}
+function play(x,y,p=turn){if(winner||aiBusy||p!==turn||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=N||y>=N||grid[y][x])return false;grid[y][x]=p;moves.push({x,y,p});animateLastPiece();if(isWin(x,y,p)){winner=p;scores[p]++;updateUI();updateCoordinateUI();toast(`${p} chiến thắng!`);return true}if(moves.length===N*N){winner='HÒA';updateUI();updateCoordinateUI();toast('Bàn cờ hòa!');return true}turn=p==='X'?'O':'X';updateUI();return true}
+function newRound(resetScore=false){grid=Array.from({length:N},()=>Array(N).fill(''));moves=[];winner=null;aiBusy=false;turn=document.getElementById('first').value;draw();updateUI();if(resetScore)scores={X:0,O:0};updateUI();if(mode==='ai'&&turn!==playerSide)setTimeout(aiMove,350);updateCoordinateUI()}
+function undo(){if(mode==='pvp20'){toast('Chế độ 20×20 không cho thu hồi nước đi');return}if(aiBusy||!moves.length)return;let count=mode==='ai'?Math.min(2,moves.length):1;while(count--&&moves.length){let m=moves.pop();grid[m.y][m.x]=''}winner=null;turn=moves.length? (moves[moves.length-1].p==='X'?'O':'X'):document.getElementById('first').value;draw();updateUI()}
 function candidates(){
  const set=new Map();
- if(!moves.length)return[{x:37,y:37}];
+ if(!moves.length)return[{x:Math.floor(N/2),y:Math.floor(N/2)}];
  // Search near existing stones; expanding to radius 2 preserves tactical replies.
  for(const m of moves)for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
   const x=m.x+dx,y=m.y+dy;
@@ -292,7 +294,7 @@ function immediateMove(p,cand){
 function rankMoves(cand,player,opponent){
  return cand.map(c=>{
   const attack=evaluateAt(c.x,c.y,player),defense=evaluateAt(c.x,c.y,opponent);
-  const center=-(Math.abs(c.x-37)+Math.abs(c.y-37))*.025;
+  const mid=Math.floor(N/2),center=-(Math.abs(c.x-mid)+Math.abs(c.y-mid))*.025;
   return{...c,attack,defense,score:attack*1.08+defense*1.16+center};
  }).sort((a,b)=>b.score-a.score);
 }
@@ -342,7 +344,23 @@ function aiChoose(){
  return best||ranked[0];
 }
 function aiMove(){if(mode!=='ai'||winner||turn===playerSide||aiBusy)return;aiBusy=true;updateUI();setTimeout(()=>{if(winner){aiBusy=false;return}let c=aiChoose();aiBusy=false;if(c)play(c.x,c.y,turn)},250)}
-function hint(){if(winner)return;let p=turn,c=candidates().map(c=>({...c,s:evaluateAt(c.x,c.y,p)+evaluateAt(c.x,c.y,p==='X'?'O':'X')*.8})).sort((a,b)=>b.s-a.s)[0];if(!c)return;let old=grid[c.y][c.x];grid[c.y][c.x]=p;draw();setTimeout(()=>{grid[c.y][c.x]=old;draw()},650);toast(`Gợi ý: hàng ${c.y+1}, cột ${c.x+1}`)}
+function hint(){if(winner)return;let p=turn,c=candidates().map(c=>({...c,s:evaluateAt(c.x,c.y,p)+evaluateAt(c.x,c.y,p==='X'?'O':'X')*.8})).sort((a,b)=>b.s-a.s)[0];if(!c)return;let old=grid[c.y][c.x];grid[c.y][c.x]=p;draw();setTimeout(()=>{grid[c.y][c.x]=old;draw()},650);toast(`Gợi ý: ${N===20?'['+(c.y+1)+String.fromCharCode(65+c.x)+']':'hàng '+(c.y+1)+', cột '+(c.x+1)}`)}
+function updateCoordinateUI(){
+ const panel=document.getElementById('coordPanel'),note=document.getElementById('coordNote'),input=document.getElementById('coordInput'),btn=document.getElementById('coordPlay'),active=mode==='pvp20';
+ panel.classList.toggle('visible',active);note.classList.toggle('hidden',!active);
+ const hint=document.querySelector('.board-hint');if(hint)hint.textContent=active?'20 × 20 · Cột A–T, hàng 1–20 · Nhập [14D] để đánh':'75 × 75 ô vuông · Chạm để đánh · Kéo để di chuyển · Chụm để zoom';
+ const undoButton=document.getElementById('undo');undoButton.disabled=active;undoButton.title=active?'Chế độ này không cho thu hồi nước đi':'';
+ input.disabled=active&&!!winner;btn.disabled=active&&!!winner;if(active)input.placeholder=winner?'Ván đã kết thúc':'[14D]';else input.value='';
+}
+function playCoordinate(){
+ if(mode!=='pvp20'){toast('Nhập tọa độ chỉ dùng trong chế độ 20×20');return}if(winner){toast('Ván đã kết thúc · hãy bắt đầu ván mới');return}
+ const input=document.getElementById('coordInput'),raw=input.value.trim().toUpperCase(),match=raw.match(/^(?:\[(\d{1,2})([A-T])\]|(\d{1,2})([A-T]))$/);
+ if(!match){toast('Tọa độ không hợp lệ · ví dụ [14D]');input.focus();return}
+ const column=match[2]||match[4],row=Number(match[1]||match[3]),col=column.charCodeAt(0)-65;if(row<1||row>20){toast('Hàng phải nằm trong khoảng 1–20');input.focus();return}
+ const x=col,y=row-1;if(grid[y][x]){toast(`Ô [${row}${column}] đã được đánh`);input.select();return}
+ if(!play(x,y,turn)){toast('Không thể đánh nước này · hãy kiểm tra lượt chơi');return}input.value='';input.blur();
+}
+document.getElementById('coordPlay').onclick=playCoordinate;document.getElementById('coordInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();playCoordinate()}});
 viewport.addEventListener('pointerdown',e=>{viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY,moved:false};else if(pointers.size===2){let a=[...pointers.values()];drag={pinch:true,dist:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale,mid:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}}});
 viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&drag?.pinch){let a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};zoomAt(d/drag.dist,mid.x-viewport.getBoundingClientRect().left,mid.y-viewport.getBoundingClientRect().top);drag.dist=d;return}if(drag&&!drag.pinch){let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;offsetX=drag.ox+dx;offsetY=drag.oy+dy;applyTransform()}});
 function pointerEnd(e){let was=drag;pointers.delete(e.pointerId);if(pointers.size===0){if(was&&!was.pinch&&!was.moved&&!aiBusy){let c=screenToCell(e.clientX,e.clientY);if(c&&!(mode==='ai'&&turn!==playerSide))if(play(c.x,c.y))if(mode==='ai'&&!winner&&turn!==playerSide)aiMove()}drag=null}else if(pointers.size===1){let a=[...pointers.values()][0];drag={x:a.x,y:a.y,ox:offsetX,oy:offsetY,moved:true}}}
@@ -359,7 +377,7 @@ controlsToggle.onclick=()=>{
 document.getElementById('zoomIn').onclick=()=>zoomAt(1.2);document.getElementById('zoomOut').onclick=()=>zoomAt(.83);document.getElementById('centerBoard').onclick=fitBoard;
 document.getElementById('newGame').onclick=()=>newRound(true);document.getElementById('restart').onclick=()=>newRound(false);document.getElementById('undo').onclick=undo;document.getElementById('hint').onclick=hint;
 document.getElementById('flip').onclick=()=>{playerSide=playerSide==='X'?'O':'X';newRound(false);toast(`Bạn sẽ chơi quân ${playerSide}`)};
-document.getElementById('mode').onchange=e=>{mode=e.target.value;document.getElementById('difficultyWrap').classList.toggle('hidden',mode!=='ai');newRound(false)};
+document.getElementById('mode').onchange=e=>{mode=e.target.value;N=mode==='pvp20'?20:75;document.getElementById('difficultyWrap').classList.toggle('hidden',mode!=='ai');newRound(false);setupCanvas();fitBoard();updateCoordinateUI();toast(mode==='pvp20'?'Đã bật bàn cờ 20×20 · Hai người chơi offline':'Đã chuyển chế độ bàn cờ')};
 document.getElementById('difficulty').onchange=()=>toast('Đã đổi độ khó AI');document.getElementById('first').onchange=()=>newRound(false);
 document.querySelectorAll('.theme-choice').forEach(b=>b.onclick=()=>{theme=b.dataset.theme;document.querySelectorAll('.theme-choice').forEach(x=>x.classList.toggle('active',x===b));draw()});
 function formatTime(s){if(!isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
@@ -382,7 +400,7 @@ document.getElementById('soundToggle').onclick=e=>{audio.muted=!audio.muted;e.ta
 const wc=document.getElementById('water'),wctx=wc.getContext('2d');let drops=[],lastDrop=0;
 function resizeWater(){let d=Math.min(devicePixelRatio||1,2);wc.width=innerWidth*d;wc.height=innerHeight*d;wctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',resizeWater);resizeWater();
 function waterFrame(ts){if(waterOn&&ts-lastDrop>1250&&drops.length<12){drops.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1,age:0});lastDrop=ts}wctx.clearRect(0,0,innerWidth,innerHeight);for(let i=drops.length-1;i>=0;i--){let d=drops[i];d.age+=.016;d.r+=.48;let alpha=Math.max(0,.18-d.age*.009);for(let k=0;k<2;k++){wctx.beginPath();wctx.ellipse(d.x,d.y,d.r*(1+k*.48),d.r*(.48+k*.24),0,0,Math.PI*2);wctx.strokeStyle=`rgba(190,207,255,${alpha*(1-k*.35)})`;wctx.lineWidth=1;wctx.stroke()}if(d.age>3.5)drops.splice(i,1)}requestAnimationFrame(waterFrame)}requestAnimationFrame(waterFrame);
-setupCanvas();updateUI();setTimeout(fitBoard,80);
+setupCanvas();updateUI();updateCoordinateUI();setTimeout(fitBoard,80);
 let resizeTimer=0;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(scale<.35)fitBoard();},120)});
 if(mode==='ai'&&turn!==playerSide)setTimeout(aiMove,350);
 })();
